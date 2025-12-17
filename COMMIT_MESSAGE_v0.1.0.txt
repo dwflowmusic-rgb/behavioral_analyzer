@@ -1,0 +1,159 @@
+feat: implementação inicial do behavioral-analyzer framework
+
+Implementa framework Python genérico e extensível para análise comportamental
+não-invasiva de aplicações desktop através de observação de interações com
+sistema operacional e rede.
+
+## Arquitetura
+
+O framework segue arquitetura em três camadas independentes:
+
+**Camada de Captura Universal (~2,200 LOC)**
+- NetworkMonitor: captura tráfego HTTP/HTTPS via mitmproxy
+- FilesystemMonitor: abstração multiplataforma com graceful degradation
+- ProcessMonitor: metadados de execução via psutil
+- CaptureOrchestrator: coordenação de ciclo de vida com cleanup robusto
+
+**Camada de Análise Extensível (~1,100 LOC)**
+- Sistema de plugins com descoberta automática via PluginLoader
+- HTTPAnalyzer: análise genérica de protocolos HTTP
+- DiffAnalyzer: comparação comportamental entre aplicações
+- AnalysisPipeline: orquestração com suporte a paralelização
+
+**Camada de Relatórios Configurável (~850 LOC)**
+- MarkdownReportGenerator: documentação técnica via templates Jinja2
+- JSONReportGenerator: saída estruturada para consumo programático
+- RoadmapGenerator: roadmaps de melhorias priorizados
+- BootstrapGenerator: blueprints de desenvolvimento
+- Templates especializados por tipo de aplicação
+
+## Sistema de Análise Comparativa (~865 LOC)
+
+Dois modos de operação automatizados:
+
+**Modo Bootstrap**: Analisa app referência e gera blueprint inicial
+- Extrai features identificadas através de descobertas
+- Documenta arquitetura técnica observada
+- Define métricas de performance alvo
+- Gera checklist de implementação
+
+**Modo Compare**: Compara referência vs desenvolvimento
+- Identifica gaps de features e performance
+- Calcula diferenças percentuais automaticamente
+- Prioriza por severidade (CRÍTICO/MÉDIO/BAIXO)
+- Gera roadmap acionável com sugestões
+- Identifica vantagens do app em desenvolvimento
+
+## Tecnologias Core
+
+- Python 3.10+ com type hints e Pydantic para validação
+- mitmproxy para captura de rede (opcional via extra [network])
+- psutil para monitoramento de processos (multiplataforma)
+- Click para interface CLI
+- Jinja2 para sistema de templates
+- structlog para logging estruturado
+
+## Decisões Arquiteturais
+
+**ADR-001**: Arquitetura em três camadas permite evolução independente
+sem acoplamento. Trade-off: complexidade inicial vs extensibilidade.
+
+**ADR-002**: Sistema de plugins via descoberta dinâmica elimina registro
+explícito. Trade-off: menor controle de ordem vs simplicidade.
+
+**ADR-003**: Pydantic-first para validação automática e serialização.
+Trade-off: overhead de performance vs robustez e DX.
+
+**ADR-004**: Graceful degradation (Procmon→strace→Watchdog) garante
+funcionamento mesmo sem ferramentas nativas. Trade-off: complexidade
+vs compatibilidade.
+
+## Estrutura do Projeto
+
+```
+behavioral-analyzer/
+├── behavioral_analyzer/
+│   ├── domain/              # Modelos Pydantic
+│   ├── capture/             # Monitors e orquestrador
+│   │   └── wrappers/        # Procmon/strace wrappers
+│   ├── analysis/            # Pipeline e analisadores
+│   ├── reports/             # Generators (MD, JSON)
+│   └── cli/                 # Interface Click
+├── templates/               # Templates Jinja2
+├── plugins/                 # Plugins de usuário
+├── examples/                # Scripts de exemplo
+│   ├── compare_apps.py      # Sistema comparativo
+│   ├── teste_end_to_end.py  # Testes E2E
+│   └── analisar_iptv_*.py   # Análises IPTV
+└── pyproject.toml           # Poetry config
+```
+
+## Instalação
+
+```bash
+pip install -e .              # Core (sem captura de rede)
+pip install -e .[network]     # + mitmproxy
+pip install -e .[all]         # Todas as features
+```
+
+## Uso Básico
+
+**Gerar Blueprint Inicial**:
+```bash
+python examples/compare_apps.py bootstrap \
+    --reference "AppReferencia.exe" \
+    --output blueprint.md \
+    --duration 30
+```
+
+**Comparar Apps e Gerar Roadmap**:
+```bash
+python examples/compare_apps.py compare \
+    --reference "AppReferencia.exe" \
+    --development "SeuApp.exe" \
+    --output roadmap.md \
+    --duration 30
+```
+
+## Casos de Uso
+
+1. **Bootstrap de Desenvolvimento**: Analisar app comercial para extrair
+   blueprint de features e arquitetura como ponto de partida
+
+2. **Análise Comparativa**: Comparar implementação em desenvolvimento
+   com referência funcional identificando gaps automaticamente
+
+3. **Roadmap Priorizado**: Gerar plano de melhorias com ações sugeridas
+   e priorização por impacto
+
+4. **Validação Comportamental**: Verificar paridade funcional através
+   de análise objetiva de comportamento observado
+
+## Validação Realizada
+
+- **App Testado**: IPTV Smarters Expert (Microsoft Store)
+- **Eventos Capturados**: 157-228 eventos (ProcessMonitor)
+- **Análises**: Bootstrap gerado com sucesso
+- **Pipeline**: End-to-end validado (Captura→Análise→Relatórios)
+- **Testes**: 75% funcionais passando (3/4)
+
+## Limitações Conhecidas
+
+- NetworkMonitor requer configuração manual de proxy no app target
+- FilesystemMonitor não suporta macOS nativamente
+- HTMLReportGenerator não implementado (v0.2.0)
+- HLSAnalyzer não implementado (v0.2.0)
+- Requer privilégios elevados para alguns monitors
+
+## Próximos Passos
+
+Roadmap documentado em `VALIDATION_PLAN.md` incluindo:
+- Validação com apps reais em produção
+- Estabilização de NetworkMonitor
+- Implementação de HLSAnalyzer
+- Testes unitários completos (pytest)
+- HTMLReportGenerator com visualizações
+
+BREAKING CHANGE: API pública não estabilizada na versão 0.1.0.
+Breaking changes podem ocorrer em minor versions durante fase de
+validação inicial. API será estabilizada em v1.0.0.

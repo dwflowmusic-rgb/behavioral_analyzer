@@ -1,0 +1,25 @@
+{
+  "descobertas": [
+    {
+      "categoria": "Network",
+      "titulo": "Estatísticas de Tráfego HTTP",
+      "descricao": "Teste de estatisticas HTTP",
+      "severidade": null,
+      "evidencias": [],
+      "metadata": {
+        "total_requisicoes": 10
+      }
+    }
+  ],
+  "metadata": {
+    "total_eventos": 20
+  },
+  "duracao_analise_segundos": 1.5,
+  "timestamp_inicio": "2025-12-16T19:10:35.936681",
+  "timestamp_fim": "2025-12-16T19:10:35.936681",
+  "_metadata_relatorio": {
+    "formato": "json",
+    "timestamp_geracao": "2025-12-16T19:10:36.027431",
+    "versao_framework": "0.1.0"
+  }
+}

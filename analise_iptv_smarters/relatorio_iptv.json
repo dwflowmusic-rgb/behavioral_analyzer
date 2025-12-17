@@ -1,0 +1,19 @@
+{
+  "descobertas": [],
+  "metadata": {
+    "total_eventos": 182,
+    "total_analisadores": 1,
+    "modo_execucao": "sequencial",
+    "analisadores_executados": [
+      "HTTPAnalyzer"
+    ]
+  },
+  "duracao_analise_segundos": 0.002421,
+  "timestamp_inicio": "2025-12-16T20:43:39.643528",
+  "timestamp_fim": "2025-12-16T20:43:39.645949",
+  "_metadata_relatorio": {
+    "formato": "json",
+    "timestamp_geracao": "2025-12-16T20:43:39.771860",
+    "versao_framework": "0.1.0"
+  }
+}
